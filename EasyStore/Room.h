@@ -1,0 +1,18 @@
+#pragma once
+#include<string>
+
+class Room
+{
+	private:
+		int number_;
+		std::string type_;
+		int price_;
+	public:
+		Room(int number, const std::string& type, int price);
+		int getNumber() const;
+		const std::string& getType() const;
+		int getPice() const;
+		void SetPrice(int new_price);
+
+};
+

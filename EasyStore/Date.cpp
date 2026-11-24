@@ -13,7 +13,7 @@ Date::Date(int year, int month, int day) : year_(year), month_(month), day_(day)
 {
 	if (!isDate(year, month, day)) {
 		//throw std::invalid_argument("Invalid date: " + std::to_string(month) + "/" + std::to_string(day));
-		std::cout << "ereur, date invalide" << std::endl;
+		std::cout<<"ereur, date invalide" << std::endl;
 	}
 }
 
