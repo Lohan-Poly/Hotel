@@ -1,4 +1,7 @@
 #pragma once
+#include<stdexcept>
+#include<string>
+
 class Date
 {
 private:
