@@ -2,6 +2,7 @@
 #include"Date.h"
 #include"Client.h"
 #include"Room.h"
+#include"Hotel.h"
 
 int main() {
 
@@ -13,6 +14,30 @@ int main() {
 	std::cout << "The price of the room " << room1.getNumber() << " cost " << room1.getPice() << " euros per night" << std::endl;
 	room1.SetPrice(150);
 	std::cout << "The price of the room " << room1.getNumber() << " cost " << room1.getPice() << " euros per night" << std::endl;
+
+	Hotel hotel1("H01", "Signiel", "Seoul");
+	std::cout << "Hotel ID : " << hotel1.getId() << std::endl << "Hotel name : " << hotel1.getName() << std::endl << "Hotel city : " << hotel1.getCity() << std::endl;
+
+	Room room2(102, "Double", 125);
+	Room room3(103, "Suite", 210);
+
+	hotel1.addRoom(room1);
+	hotel1.addRoom(room2);
+	hotel1.addRoom(room3);
+
+	std::cout << "Number of rooms : " << hotel1.getRooms().size() << std::endl;
+
+	std::cout << hotel1.addRoom(room1) << std::endl;
+
+	hotel1.delRoom(102);
+
+	std::cout << "Number of Rooms : " << hotel1.getRooms().size() << std::endl;
+
+	for (int i = 0; i < hotel1.getRooms().size(); i++)
+	{
+		std::cout << hotel1.getRooms()[i].getNumber() << std::endl;
+	}
+
 //end of test program
 
 	return 0;

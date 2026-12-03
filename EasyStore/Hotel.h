@@ -12,10 +12,12 @@ class Hotel
 		std::string city_;
 		std::vector<Room> rooms_;
 	public:
-		Hotel(const std::string& Id, const std::string& name, std::string city, std::vector<Room>& rooms);
+		Hotel(const std::string& Id, const std::string& name, std::string city);
 		const std::string& getId() const;
 		const std::string& getName() const;
 		const std::string& getCity() const;
 		const std::vector<Room>& getRooms() const;
+		bool addRoom(const Room& room);
+		bool delRoom(int number);
 };
 
