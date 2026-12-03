@@ -3,6 +3,7 @@
 #include"Client.h"
 #include"Room.h"
 #include"Hotel.h"
+#include"Reservation.h"
 
 int main() {
 
@@ -38,7 +39,27 @@ int main() {
 		std::cout << hotel1.getRooms()[i].getNumber() << std::endl;
 	}
 
+	Date startDate(2026, 12, 10);
+	Reservation reservation1(startDate, 5, hotel1.getId(), room1.getNumber(), client1.getId(), 100);
+
+	std::cout << reservation1.getHotelID() << std::endl << reservation1.getRoomID() << std::endl << reservation1.getClientID() << std::endl << reservation1.getNights() << std::endl << reservation1.getTotalPrice() << std::endl;
+
+
+	reservation1.setNights(7);
+	std::cout << reservation1.getNights() << std::endl;
+	reservation1.calculateTotalPrice();
+	std::cout << reservation1.getTotalPrice() << std::endl;
+
+	Date newDate(2026, 12, 20);
+	reservation1.setStartDate(newDate);
+
+	std::cout << reservation1.getStartDate().getYear() << std::endl << reservation1.getStartDate().getMonth() << std::endl << reservation1.getStartDate().getDay() << std::endl;
+
 //end of test program
 
-	return 0;
+
+
+
+
+return 0;
 }
