@@ -8,7 +8,7 @@
 int main() {
 
 //test program
-	Date date1(2027, 34, 24);
+/*	Date date1(2027, 34, 24);
 	Client client1("lt572030", "Lohan", "Therin");
 	std::cout << "The Id of this client is : " << client1.getId() << " ,his firstname is : " << client1.getFirstname() << " ,and his lastname is : " << client1.getLastname() << std::endl;
 	Room room1(101, "Single", 100);
@@ -54,12 +54,39 @@ int main() {
 	reservation1.setStartDate(newDate);
 
 	std::cout << reservation1.getStartDate().getYear() << std::endl << reservation1.getStartDate().getMonth() << std::endl << reservation1.getStartDate().getDay() << std::endl;
-
+*/
 //end of test program
 
+//main program
 
+	Room room1(1, "Single", 100);
+	Room room2(2, "Single", 100);
+	Room room3(3, "Single", 100);
+	Room room4(4, "Double", 125);
+	Room room5(5, "Double", 125);
+	Room room6(6, "Double", 125);
+	Room room7(7, "Double", 125);
+	Room room8(8, "Double", 125);
+	Room room9(9, "Suite", 210);
+	Room room10(10, "Suite", 210);
 
+	Hotel hotel1("H01", "Signiel", "Seoul");
+	hotel1.addRoom(room1);
+	hotel1.addRoom(room2);
+	hotel1.addRoom(room3);
+	hotel1.addRoom(room4);
+	hotel1.addRoom(room5);
+	hotel1.addRoom(room6);
+	hotel1.addRoom(room7);
+	hotel1.addRoom(room8);
+	hotel1.addRoom(room9);
+	hotel1.addRoom(room10);
 
+	std::cout << hotel1 << std::endl;
 
+	Client client1("lt572030", "Lohan", "Therin");
+	Client client2("H4520", "Hugo", "Lapierre");
+	Client client3("V8932", "Victor", "calpere");
+	std::vector<Client> clients = {client1, client2, client3}
 return 0;
 }

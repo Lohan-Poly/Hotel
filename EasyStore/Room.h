@@ -1,5 +1,6 @@
 #pragma once
 #include<string>
+#include<iostream>
 
 class Room
 {
@@ -13,6 +14,8 @@ class Room
 		const std::string& getType() const;
 		int getPice() const;
 		void SetPrice(int new_price);
+		friend std::ostream& operator<<(std::ostream& os, const Room& room);
 
 };
+
 

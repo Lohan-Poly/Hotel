@@ -23,3 +23,9 @@ void Room::SetPrice(int new_price)
 {
 	price_ = new_price;
 }
+
+std::ostream& operator<<(std::ostream& os, const Room& room)
+{
+	os << "Room number: " << room.getNumber() << std::endl << "Room type: " << room.getType() << std::endl << "Room price: " << room.getPice() << std::endl;
+	return os;
+}

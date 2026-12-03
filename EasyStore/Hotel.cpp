@@ -1,4 +1,5 @@
 #include "Hotel.h"
+#include"Room.h"
 
 Hotel::Hotel(const std::string& Id, const std::string& name, std::string city) : Id_(Id), name_(name), city_(city)
 {
@@ -44,4 +45,14 @@ bool Hotel::delRoom(int number) {
 		}
 	}
 	return false;
+}
+
+std::ostream& operator<<(std::ostream& os, const Hotel& hotel)
+{
+	os << "Hotel ID: " << hotel.getId() << std::endl << "Hotel name :" << hotel.getName() << std::endl << "Hotel city :" << hotel.getCity() << std::endl << "Number of rooms :" << hotel.getRooms().size() << std::endl;
+	for (int i = 0; i < hotel.getRooms().size(); i++)
+	{
+		os << hotel.getRooms()[i] << std::endl;
+	}
+	return os;
 }

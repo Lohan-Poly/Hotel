@@ -19,5 +19,9 @@ class Hotel
 		const std::vector<Room>& getRooms() const;
 		bool addRoom(const Room& room);
 		bool delRoom(int number);
+
+		friend std::ostream& operator<<(std::ostream& os, const Hotel& hotel);
 };
+
+
 
