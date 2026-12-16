@@ -10,52 +10,40 @@ std::string readText(const std::string& message)
 	std::string text;
 	std::cout << message;
 	std::cin >> text;
-	if (text == "") throw std::invalid_argument("Empty input");
 	return text;
 }
 
-int toNumber(const std::string& text)
+int readNights()
 {
-	if (text == "" || text.size() > 9) return -1;
-
-	int number = 0;
-	for (int i = 0; i < (int)text.size(); i++) {
-		if (text[i] < '0' || text[i] > '9') return -1;
-		number = number * 10 + (text[i] - '0');
+	int nights;
+	std::cout << "Number of nights: ";
+	while (std::cin >> nights) {
+		if (nights > 0) return nights;
+		std::cout << "Enter a positive number: ";
 	}
-	return number;
+	return 0;
 }
 
-int readNumber(const std::string& message)
+bool readDate(Date& date)
 {
-	int number;
-	do {
-		std::string text = readText(message);
-		number = toNumber(text);
-		if (number < 1) std::cout << "Invalid number." << std::endl;
-	} while (number < 1);
-	return number;
-}
-
-Date readDate()
-{
-	while (true) {
-		std::string year, month, day;
-		std::cout << "Start date (year month day): ";
-		std::cin >> year >> month >> day;
-		if (day == "") throw std::invalid_argument("Incomplete date");
+	int year, month, day;
+	std::cout << "Start date (year month day): ";
+	while (std::cin >> year >> month >> day) {
 		try {
-			return Date(toNumber(year), toNumber(month), toNumber(day));
+			date = Date(year, month, day);
+			return true;
 		}
 		catch (const std::invalid_argument&) {
-			std::cout << "Invalid date." << std::endl;
+			std::cout << "Invalid date. Enter year month day: ";
 		}
 	}
+	return false;
 }
 
 std::string selectClient(std::vector<Client>& clients)
 {
 	std::string lastname = readText("Last name: ");
+	if (lastname.empty()) return "";
 	for (int i = 0; i < (int)clients.size(); i++) {
 		if (clients[i].getLastname() == lastname) {
 			std::cout << clients[i] << std::endl;
@@ -68,6 +56,7 @@ std::string selectClient(std::vector<Client>& clients)
 	bool exists;
 	do {
 		id = readText("Client ID: ");
+		if (id.empty()) return "";
 		exists = false;
 		for (int i = 0; i < (int)clients.size(); i++) {
 			if (clients[i].getId() == id) {
@@ -142,23 +131,25 @@ void displayReservation(const std::vector<Reservation>& reservations, int number
 bool createReservation(const Hotel& hotel, std::vector<Client>& clients, std::vector<Reservation>& reservations, int number)
 {
 	std::string clientID = selectClient(clients);
-	Date date = readDate();
-	int nights = readNumber("Number of nights: ");
+	Date date;
+	if (clientID.empty() || !readDate(date)) return false;
+	int nights = readNights();
+	if (nights == 0) return false;
 	std::string type = readText("Room type (Single, Double, Suite): ");
-	while (type != "Single" && type != "Double" && type != "Suite")
-		type = readText("Invalid type. Enter Single, Double or Suite: ");
-
-	for (int i = 0; i < (int)hotel.getRooms().size(); i++) {
-		Room room = hotel.getRooms()[i];
-		if (room.getType() == type && isAvailable(reservations, room.getNumber(), date, nights)) {
-			std::cout << room;
-			Reservation reservation(date, nights, hotel.getId(), room.getNumber(), clientID, room.getPrice(), number);
-			reservations.push_back(reservation);
-			displayReservation(reservation);
-			return true;
+	while (!type.empty()) {
+		for (int i = 0; i < (int)hotel.getRooms().size(); i++) {
+			Room room = hotel.getRooms()[i];
+			if (room.getType() == type && isAvailable(reservations, room.getNumber(), date, nights)) {
+				std::cout << room;
+				Reservation reservation(date, nights, hotel.getId(), room.getNumber(), clientID, room.getPrice(), number);
+				reservations.push_back(reservation);
+				displayReservation(reservation);
+				return true;
+			}
 		}
+		std::cout << "No room available for this stay." << std::endl;
+		type = readText("Try another type (Single, Double, Suite): ");
 	}
-	std::cout << "No room available for this stay." << std::endl;
 	return false;
 }
 
@@ -168,8 +159,10 @@ void modifyReservation(std::vector<Reservation>& reservations, int number)
 	if (index == -1) return;
 
 	displayReservation(reservations[index]);
-	Date date = readDate();
-	int nights = readNumber("Number of nights: ");
+	Date date;
+	if (!readDate(date)) return;
+	int nights = readNights();
+	if (nights == 0) return;
 	if (!isAvailable(reservations, reservations[index].getRoomID(), date, nights, number)) {
 		std::cout << "Room unavailable. Reservation unchanged." << std::endl;
 		return;
@@ -189,7 +182,7 @@ void cancelReservation(std::vector<Reservation>& reservations, int number)
 }
 
 
-void hotelMenu() {
+int main() {
 
 	Room room1(1, "Single", 100);
 	Room room2(2, "Single", 100);
@@ -224,47 +217,27 @@ void hotelMenu() {
 		std::cout << clients[i] << std::endl;
 
 	std::vector<Reservation> reservations;
-	int nextNumber = 1;
-	int choice;
-	do {
-		std::cout << "\n1. New reservation\n2. All reservations\n3. Find by number\n4. Find by client ID"
-			<< "\n5. Modify reservation\n6. Cancel reservation\n7. Quit" << std::endl;
-		choice = readNumber("Choice: ");
-		switch (choice) {
-		case 1:
-			if (createReservation(hotel1, clients, reservations, nextNumber))
-				nextNumber++;
-			break;
-		case 2:
-			displayReservations(reservations);
-			break;
-		case 3:
-			displayReservation(reservations, readNumber("Reservation number: "));
-			break;
-		case 4:
-			displayReservations(reservations, readText("Client ID: "));
-			break;
-		case 5:
-			modifyReservation(reservations, readNumber("Reservation number: "));
-			break;
-		case 6:
-			cancelReservation(reservations, readNumber("Reservation number: "));
-			break;
-		case 7:
-			break;
-		default:
-			std::cout << "Invalid choice." << std::endl;
-		}
-	} while (choice != 7);
-}
+	for (int i = 1; i <= 5; i++) {
+		std::cout << "Reservation " << i << " of 5" << std::endl;
+		if (!createReservation(hotel1, clients, reservations, i)) return 1;
+	}
 
-int main()
-{
-	try {
-		hotelMenu();
-	}
-	catch (const std::invalid_argument&) {
-		std::cout << "Invalid input." << std::endl;
-	}
+	std::cout << "All reservations" << std::endl;
+	displayReservations(reservations);
+
+	int number = 0;
+	std::cout << "Reservation number to display: ";
+	std::cin >> number;
+	displayReservation(reservations, number);
+	displayReservations(reservations, readText("Client ID: "));
+
+	std::cout << "Reservation number to modify: ";
+	std::cin >> number;
+	modifyReservation(reservations, number);
+
+	std::cout << "Reservation number to cancel: ";
+	std::cin >> number;
+	cancelReservation(reservations, number);
+	displayReservations(reservations);
 	return 0;
 }
