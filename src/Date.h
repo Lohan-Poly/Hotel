@@ -12,7 +12,7 @@ private:
 public:
 	Date(int year = 2026, int month = 1, int day = 1);
 	bool isDate() const;
-	long long getDayNumber() const;
+	int getDayNumber() const;
 	int getYear() const;
 	int getMonth() const;
 	int getDay() const;

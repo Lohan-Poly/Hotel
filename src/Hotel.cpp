@@ -29,7 +29,7 @@ const std::vector<Room>& Hotel::getRooms() const
 }
 
 bool Hotel::addRoom(const Room& room) {
-	for (size_t i = 0; i < rooms_.size(); i++) {
+	for (int i = 0; i < (int)rooms_.size(); i++) {
 		if (rooms_[i].getNumber() == room.getNumber())
 		{
 			return false;
@@ -40,7 +40,7 @@ bool Hotel::addRoom(const Room& room) {
 }
 
 bool Hotel::delRoom(int number) {
-	for (size_t i = 0; i < rooms_.size(); i++) {
+	for (int i = 0; i < (int)rooms_.size(); i++) {
 		if (rooms_[i].getNumber() == number)
 		{
 			rooms_.erase(rooms_.begin() + i);
@@ -53,7 +53,7 @@ bool Hotel::delRoom(int number) {
 std::ostream& operator<<(std::ostream& os, const Hotel& hotel)
 {
 	os << "Hotel ID: " << hotel.getId() << std::endl << "Hotel name :" << hotel.getName() << std::endl << "Hotel city :" << hotel.getCity() << std::endl << "Number of rooms :" << hotel.getRooms().size() << std::endl;
-	for (size_t i = 0; i < hotel.getRooms().size(); i++)
+	for (int i = 0; i < (int)hotel.getRooms().size(); i++)
 	{
 		os << hotel.getRooms()[i] << std::endl;
 	}

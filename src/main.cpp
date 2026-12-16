@@ -5,55 +5,47 @@
 #include"Hotel.h"
 #include"Reservation.h"
 
-#include<sstream>
-#include<cstdlib>
-
 std::string readText(const std::string& message)
 {
 	std::string text;
-	do {
-		std::cout << message;
-		if (!std::getline(std::cin, text))
-			std::exit(0);
-	} while (text.find_first_not_of(" \t") == std::string::npos);
+	std::cout << message;
+	std::cin >> text;
+	if (!std::cin) throw std::invalid_argument("Invalid input");
 	return text;
 }
 
 int readNumber(const std::string& message)
 {
 	int number;
-	char extra;
-	while (true) {
-		std::istringstream input(readText(message));
-		if (input >> number && !(input >> extra) && number > 0)
-			return number;
-		std::cout << "Enter a positive number." << std::endl;
-	}
+	do {
+		std::cout << message;
+		std::cin >> number;
+		if (!std::cin) throw std::invalid_argument("Invalid input");
+		if (number <= 0) std::cout << "Enter a positive number." << std::endl;
+	} while (number <= 0);
+	return number;
 }
 
 Date readDate()
 {
 	int year, month, day;
-	char extra;
 	while (true) {
-		std::istringstream input(readText("Start date (year month day): "));
-		if (input >> year >> month >> day && !(input >> extra)) {
-			try {
-				return Date(year, month, day);
-			}
-			catch (const std::invalid_argument&) {
-				std::cout << "Invalid date." << std::endl;
-			}
+		std::cout << "Start date (year month day): ";
+		std::cin >> year >> month >> day;
+		if (!std::cin) throw std::invalid_argument("Invalid input");
+		try {
+			return Date(year, month, day);
 		}
-		else
+		catch (const std::invalid_argument&) {
 			std::cout << "Invalid date." << std::endl;
+		}
 	}
 }
 
 std::string selectClient(std::vector<Client>& clients)
 {
 	std::string lastname = readText("Last name: ");
-	for (std::size_t i = 0; i < clients.size(); i++) {
+	for (int i = 0; i < (int)clients.size(); i++) {
 		if (clients[i].getLastname() == lastname) {
 			std::cout << clients[i] << std::endl;
 			return clients[i].getId();
@@ -66,7 +58,7 @@ std::string selectClient(std::vector<Client>& clients)
 	do {
 		id = readText("Client ID: ");
 		exists = false;
-		for (std::size_t i = 0; i < clients.size(); i++) {
+		for (int i = 0; i < (int)clients.size(); i++) {
 			if (clients[i].getId() == id) {
 				exists = true;
 				std::cout << "ID already used." << std::endl;
@@ -82,32 +74,34 @@ std::string selectClient(std::vector<Client>& clients)
 
 bool isAvailable(const std::vector<Reservation>& reservations, int room, const Date& date, int nights, int ignoredNumber = 0)
 {
-	long long start = date.getDayNumber();
-	for (std::size_t i = 0; i < reservations.size(); i++) {
-		const Reservation& r = reservations[i];
-		if (r.getRoomID() == room && r.getNumber() != ignoredNumber) {
-			long long otherStart = r.getStartDate().getDayNumber();
-			// A room is free again on the day of departure.
-			if (start < otherStart + r.getNights() && otherStart < start + nights)
+	double arrival = date.getDayNumber();
+	double departure = arrival + nights;
+
+	for (int i = 0; i < (int)reservations.size(); i++) {
+		if (reservations[i].getRoomID() == room && reservations[i].getNumber() != ignoredNumber) {
+			double otherArrival = reservations[i].getStartDate().getDayNumber();
+			double otherDeparture = otherArrival + reservations[i].getNights();
+
+			if (arrival < otherDeparture && departure > otherArrival)
 				return false;
 		}
 	}
 	return true;
 }
 
-void displayReservation(const Reservation& r)
+void displayReservation(const Reservation& reservation)
 {
-	const Date& date = r.getStartDate();
-	std::cout << "Reservation #" << r.getNumber() << " - Client: " << r.getClientID()
-		<< " - Hotel: " << r.getHotelID() << " - Room: " << r.getRoomID() << std::endl;
+	Date date = reservation.getStartDate();
+	std::cout << "Reservation #" << reservation.getNumber() << " - Client: " << reservation.getClientID()
+		<< " - Hotel: " << reservation.getHotelID() << " - Room: " << reservation.getRoomID() << std::endl;
 	std::cout << "Start: " << date.getDay() << "/" << date.getMonth() << "/" << date.getYear()
-		<< " - Nights: " << r.getNights() << " - Total: " << r.getTotalPrice() << " euros" << std::endl;
+		<< " - Nights: " << reservation.getNights() << " - Total: " << reservation.getTotalPrice() << " euros" << std::endl;
 }
 
 void displayReservations(const std::vector<Reservation>& reservations, const std::string& clientID = "")
 {
 	bool found = false;
-	for (std::size_t i = 0; i < reservations.size(); i++) {
+	for (int i = 0; i < (int)reservations.size(); i++) {
 		if (clientID.empty() || reservations[i].getClientID() == clientID) {
 			displayReservation(reservations[i]);
 			found = true;
@@ -119,7 +113,7 @@ void displayReservations(const std::vector<Reservation>& reservations, const std
 
 int findReservation(const std::vector<Reservation>& reservations, int number)
 {
-	for (std::size_t i = 0; i < reservations.size(); i++) {
+	for (int i = 0; i < (int)reservations.size(); i++) {
 		if (reservations[i].getNumber() == number)
 			return i;
 	}
@@ -143,8 +137,8 @@ bool createReservation(const Hotel& hotel, std::vector<Client>& clients, std::ve
 	while (type != "Single" && type != "Double" && type != "Suite")
 		type = readText("Invalid type. Enter Single, Double or Suite: ");
 
-	for (std::size_t i = 0; i < hotel.getRooms().size(); i++) {
-		const Room& room = hotel.getRooms()[i];
+	for (int i = 0; i < (int)hotel.getRooms().size(); i++) {
+		Room room = hotel.getRooms()[i];
 		if (room.getType() == type && isAvailable(reservations, room.getNumber(), date, nights)) {
 			std::cout << room;
 			Reservation reservation(date, nights, hotel.getId(), room.getNumber(), clientID, room.getPrice(), number);
@@ -162,17 +156,16 @@ void modifyReservation(std::vector<Reservation>& reservations, int number)
 	int index = findReservation(reservations, number);
 	if (index == -1) return;
 
-	Reservation& r = reservations[index];
-	displayReservation(r);
+	displayReservation(reservations[index]);
 	Date date = readDate();
 	int nights = readNumber("Number of nights: ");
-	if (!isAvailable(reservations, r.getRoomID(), date, nights, number)) {
+	if (!isAvailable(reservations, reservations[index].getRoomID(), date, nights, number)) {
 		std::cout << "Room unavailable. Reservation unchanged." << std::endl;
 		return;
 	}
-	r.setStartDate(date);
-	r.setNights(nights);
-	displayReservation(r);
+	reservations[index].setStartDate(date);
+	reservations[index].setNights(nights);
+	displayReservation(reservations[index]);
 }
 
 void cancelReservation(std::vector<Reservation>& reservations, int number)
@@ -185,7 +178,7 @@ void cancelReservation(std::vector<Reservation>& reservations, int number)
 }
 
 
-int main() {
+void hotelMenu() {
 
 	Room room1(1, "Single", 100);
 	Room room2(2, "Single", 100);
@@ -216,7 +209,7 @@ int main() {
 	Client client2("H4520", "Hugo", "Lapierre");
 	Client client3("V8932", "Victor", "calpere");
 	std::vector<Client> clients = {client1, client2, client3};
-	for (std::size_t i = 0; i < clients.size(); i++)
+	for (int i = 0; i < (int)clients.size(); i++)
 		std::cout << clients[i] << std::endl;
 
 	std::vector<Reservation> reservations;
@@ -252,5 +245,15 @@ int main() {
 			std::cout << "Invalid choice." << std::endl;
 		}
 	} while (choice != 7);
+}
+
+int main()
+{
+	try {
+		hotelMenu();
+	}
+	catch (const std::invalid_argument&) {
+		std::cout << "Invalid input." << std::endl;
+	}
 	return 0;
 }

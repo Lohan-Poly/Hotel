@@ -6,11 +6,11 @@ bool isLeapYear(int year)
 }
 
 // Count days from the beginning of year 1 to compare stays across months and years.
-long long Date::getDayNumber() const
+int Date::getDayNumber() const
 {
 	int daysBeforeMonth[] = {0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334};
-	long long years = year_ - 1;
-	long long days = 365 * years + years / 4 - years / 100 + years / 400;
+	int years = year_ - 1;
+	int days = 365 * years + years / 4 - years / 100 + years / 400;
 	if (month_ > 2 && isLeapYear(year_))
 		days++;
 	return days + daysBeforeMonth[month_ - 1] + day_;
@@ -21,7 +21,7 @@ bool Date::isDate() const {
 	if ((month_ < 1) || (month_ > 12)) return false;
 	if (month_ == 2 && day_ > 28 + isLeapYear(year_)) return false;
 	if (((month_ == 4) || (month_ == 6) || (month_ == 9) || (month_ == 11)) && (day_ > 30)) return false;
-	if (year_ < 1) return false;
+	if (year_ < 1 || year_ > 9999) return false;
 	return true;
 }
 
