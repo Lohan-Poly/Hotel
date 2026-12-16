@@ -10,31 +10,42 @@ std::string readText(const std::string& message)
 	std::string text;
 	std::cout << message;
 	std::cin >> text;
-	if (!std::cin) throw std::invalid_argument("Invalid input");
+	if (text == "") throw std::invalid_argument("Empty input");
 	return text;
+}
+
+int toNumber(const std::string& text)
+{
+	if (text == "" || text.size() > 9) return -1;
+
+	int number = 0;
+	for (int i = 0; i < (int)text.size(); i++) {
+		if (text[i] < '0' || text[i] > '9') return -1;
+		number = number * 10 + (text[i] - '0');
+	}
+	return number;
 }
 
 int readNumber(const std::string& message)
 {
 	int number;
 	do {
-		std::cout << message;
-		std::cin >> number;
-		if (!std::cin) throw std::invalid_argument("Invalid input");
-		if (number <= 0) std::cout << "Enter a positive number." << std::endl;
-	} while (number <= 0);
+		std::string text = readText(message);
+		number = toNumber(text);
+		if (number < 1) std::cout << "Invalid number." << std::endl;
+	} while (number < 1);
 	return number;
 }
 
 Date readDate()
 {
-	int year, month, day;
 	while (true) {
+		std::string year, month, day;
 		std::cout << "Start date (year month day): ";
 		std::cin >> year >> month >> day;
-		if (!std::cin) throw std::invalid_argument("Invalid input");
+		if (day == "") throw std::invalid_argument("Incomplete date");
 		try {
-			return Date(year, month, day);
+			return Date(toNumber(year), toNumber(month), toNumber(day));
 		}
 		catch (const std::invalid_argument&) {
 			std::cout << "Invalid date." << std::endl;
