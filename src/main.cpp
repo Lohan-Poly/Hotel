@@ -217,27 +217,50 @@ int main() {
 		std::cout << clients[i] << std::endl;
 
 	std::vector<Reservation> reservations;
-	for (int i = 1; i <= 5; i++) {
-		std::cout << "Reservation " << i << " of 5" << std::endl;
-		if (!createReservation(hotel1, clients, reservations, i)) return 1;
-	}
-
-	std::cout << "All reservations" << std::endl;
-	displayReservations(reservations);
-
+	int nextNumber = 1;
 	int number = 0;
-	std::cout << "Reservation number to display: ";
-	std::cin >> number;
-	displayReservation(reservations, number);
-	displayReservations(reservations, readText("Client ID: "));
+	char choice;
 
-	std::cout << "Reservation number to modify: ";
-	std::cin >> number;
-	modifyReservation(reservations, number);
+	do {
+		std::cout << "\n1. New reservation\n2. All reservations\n3. Find by number\n4. Find by client ID"
+			<< "\n5. Modify reservation\n6. Cancel reservation\n7. Quit" << std::endl;
 
-	std::cout << "Reservation number to cancel: ";
-	std::cin >> number;
-	cancelReservation(reservations, number);
-	displayReservations(reservations);
+		std::string input = readText("Choice: ");
+		if (input.empty()) return 0;
+		choice = ' ';
+		if (input.size() == 1) choice = input[0];
+
+		switch (choice) {
+		case '1':
+			if (createReservation(hotel1, clients, reservations, nextNumber))
+				nextNumber++;
+			break;
+		case '2':
+			displayReservations(reservations);
+			break;
+		case '3':
+			std::cout << "Reservation number: ";
+			std::cin >> number;
+			displayReservation(reservations, number);
+			break;
+		case '4':
+			displayReservations(reservations, readText("Client ID: "));
+			break;
+		case '5':
+			std::cout << "Reservation number: ";
+			std::cin >> number;
+			modifyReservation(reservations, number);
+			break;
+		case '6':
+			std::cout << "Reservation number: ";
+			std::cin >> number;
+			cancelReservation(reservations, number);
+			break;
+		case '7':
+			break;
+		default:
+			std::cout << "Invalid choice." << std::endl;
+		}
+	} while (choice != '7');
 	return 0;
 }
