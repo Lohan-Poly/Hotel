@@ -5,24 +5,33 @@ bool isLeapYear(int year)
 	return year % 400 == 0 || (year % 4 == 0 && year % 100 != 0);
 }
 
-// Count days from the beginning of year 1 to compare stays across months and years.
+int daysInMonth(int year, int month)
+{
+	if (month == 2) {
+		if (isLeapYear(year)) return 29;
+		return 28;
+	}
+	if (month == 4 || month == 6 || month == 9 || month == 11) return 30;
+	return 31;
+}
+
 int Date::getDayNumber() const
 {
-	int daysBeforeMonth[] = {0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334};
-	int years = year_ - 1;
-	int days = 365 * years + years / 4 - years / 100 + years / 400;
-	if (month_ > 2 && isLeapYear(year_))
-		days++;
-	return days + daysBeforeMonth[month_ - 1] + day_;
+	int days = day_;
+	for (int year = 1; year < year_; year++) {
+		days += 365;
+		if (isLeapYear(year)) days++;
+	}
+	for (int month = 1; month < month_; month++)
+		days += daysInMonth(year_, month);
+
+	return days;
 }
 
 bool Date::isDate() const {
-	if ((day_ < 1) || (day_ > 31)) return false;
-	if ((month_ < 1) || (month_ > 12)) return false;
-	if (month_ == 2 && day_ > 28 + isLeapYear(year_)) return false;
-	if (((month_ == 4) || (month_ == 6) || (month_ == 9) || (month_ == 11)) && (day_ > 30)) return false;
 	if (year_ < 1 || year_ > 9999) return false;
-	return true;
+	if (month_ < 1 || month_ > 12) return false;
+	return day_ >= 1 && day_ <= daysInMonth(year_, month_);
 }
 
 Date::Date(int year, int month, int day) : day_(day), month_(month), year_(year)
